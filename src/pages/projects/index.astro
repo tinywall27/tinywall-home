@@ -1,78 +1,114 @@
 ---
-import { isExternalUrl, siteHref } from '../../lib/urls';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { projects, projectStatuses } from '../../data/projects';
+import CategoryIcon from '../../components/CategoryIcon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjectGroups, projects } from '../../data/projects';
 import { getCommandItems } from '../../lib/content';
 
-const commandItems = await getCommandItems();
-const orderedProjects = projects.toSorted((a, b) => a.order - b.order);
+const [commandItems, groups] = await Promise.all([getCommandItems(), Promise.resolve(getProjectGroups())]);
+const totalHighlights = projects.reduce((count, project) => count + (project.highlights?.length ?? 0), 0);
 ---
 
 <BaseLayout
 	title="Projects｜TinyWall"
-	description="TinyWall 正在建设、维护或保存的个人项目入口。"
+	description="TinyWall 按主题分类组织的个人项目、教学模型与长期实用入口。"
 	commandItems={commandItems}
 >
 	<div class="page-shell">
-		<header class="page-heading">
-			<p class="eyebrow">PROJECTS</p>
-			<h1>持续建设，而不是一次展示。</h1>
-			<p>这里集中记录正在推进的项目、当前状态与可以直接使用的公开入口。</p>
+		<header class="page-heading page-heading--compact">
+			<div class="page-heading__row">
+				<div>
+					<p class="eyebrow">PROJECTS</p>
+					<h1>持续建设，而不是一次展示。</h1>
+					<p>按主题整理正在使用、维护与开放访问的项目入口，并在需要时直接进入精选代表作。</p>
+				</div>
+				<dl class="directory-stats" aria-label="项目统计">
+					<div>
+						<dt>公开项目</dt>
+						<dd>{projects.length}</dd>
+					</div>
+					<div>
+						<dt>分类</dt>
+						<dd>{groups.length}</dd>
+					</div>
+					{totalHighlights > 0 && (
+						<div>
+							<dt>精选直达</dt>
+							<dd>{totalHighlights}</dd>
+						</div>
+					)}
+				</dl>
+			</div>
 		</header>
 
-		<div class="section-stack">
-			<section aria-labelledby="project-list-title">
-				<header class="section-header">
-					<h2 id="project-list-title">项目目录</h2>
-					<p class="meta">{orderedProjects.length} 个项目</p>
-				</header>
-				{orderedProjects.length > 0 ? (
-					<div class="project-list" data-pagefind-ignore>
-						{orderedProjects.map((project) => (
-							<article class="project-item" id={project.id}>
-								<div class="project-item__copy">
-									<div class="project-item__meta">
-										<span class="chip">{projectStatuses[project.status]}</span>
-										<span>{project.tags.join(' · ')}</span>
+		<div class="section-stack directory-stack" data-project-browser>
+			{groups.length > 0 ? (
+				<>
+					<div class="project-filter-bar" role="region" aria-label="按分类筛选项目">
+						<div class="filter-chips">
+							<button type="button" data-category-filter="all" aria-pressed="true">
+								<span>全部</span>
+								<span class="filter-count">{projects.length}</span>
+							</button>
+							{groups.map(({ category, projects: groupProjects }) => (
+								<button type="button" data-category-filter={category.id} aria-pressed="false">
+									<CategoryIcon icon={category.icon} size={13} />
+									<span>{category.title}</span>
+									<span class="filter-count">{groupProjects.length}</span>
+								</button>
+							))}
+						</div>
+						<p class="meta project-filter-status" data-filter-status aria-live="polite">
+							显示全部 {projects.length} 个项目 · {groups.length} 个分类
+						</p>
+					</div>
+
+					<div class="project-categories" data-pagefind-ignore>
+						{groups.map(({ category, projects: groupProjects }) => {
+							const isSingle = groupProjects.length === 1;
+							return (
+								<section
+									class="project-category-section"
+									id={`category-${category.id}`}
+									data-category-section={category.id}
+									data-project-count={groupProjects.length}
+									aria-labelledby={`category-heading-${category.id}`}
+								>
+									<header class="section-header project-category-header">
+										<div class="project-category-header__title">
+											<span class="project-category-badge" aria-hidden="true">
+												<CategoryIcon icon={category.icon} size={16} />
+											</span>
+											<div>
+												<h2 id={`category-heading-${category.id}`}>{category.title}</h2>
+												<p class="project-category-header__desc">{category.description}</p>
+											</div>
+										</div>
+										<p class="meta">{groupProjects.length} 项</p>
+									</header>
+
+									<div class:list={['project-grid', isSingle && 'project-grid--single']}>
+										{groupProjects.map((project) => (
+											<ProjectCard
+												project={project}
+												variant="directory"
+												includeAnchor={true}
+												singleInGroup={isSingle}
+											/>
+										))}
 									</div>
-									<h3 class="project-item__title">
-										{project.url ? (
-											<a href={siteHref(project.url)} target={isExternalUrl(project.url) ? "_blank" : undefined} rel={isExternalUrl(project.url) ? "noopener noreferrer" : undefined}>
-												{project.title}{isExternalUrl(project.url) && <span class="visually-hidden">（在新标签页打开项目）</span>}
-											</a>
-										) : project.title}
-									</h3>
-									<p class="project-item__description">{project.description}</p>
-									{'repository' in project && project.repository && (
-										<p class="project-item__repository">
-											<a href={project.repository} target="_blank" rel="noopener noreferrer">
-												查看代码仓库 <span aria-hidden="true">↗</span><span class="visually-hidden">（在新标签页打开）</span>
-											</a>
-										</p>
-									)}
-								</div>
-								{project.url && (
-									<a class="external-mark" href={siteHref(project.url)} target={isExternalUrl(project.url) ? "_blank" : undefined} rel={isExternalUrl(project.url) ? "noopener noreferrer" : undefined} aria-label={`打开项目：${project.title}`}>
-										<span aria-hidden="true">{isExternalUrl(project.url) ? '↗' : '→'}</span>
-									</a>
-								)}
-							</article>
-						))}
+								</section>
+							);
+						})}
 					</div>
-				) : (
-					<div class="empty-state panel">
-						<h3>暂时没有公开项目</h3>
-						<p>项目数据准备好后会集中出现在这里。</p>
-					</div>
-				)}
-			</section>
+				</>
+			) : (
+				<div class="empty-state panel">
+					<h3>暂时没有公开项目</h3>
+					<p>可通过 `src/data/projects.json` 或 `npm run project:add` 添加公开项目。</p>
+				</div>
+			)}
 		</div>
 	</div>
+	<script is:inline type="module" src="/project-filter.js"></script>
 </BaseLayout>
-
-<style>
-	.project-item__repository {
-		margin: 0.25rem 0 0;
-		font-size: 0.78rem;
-	}
-</style>

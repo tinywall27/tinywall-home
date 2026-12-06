@@ -1,0 +1,54 @@
+---
+import type { ProjectCategoryIcon } from '../data/projects';
+
+interface Props {
+	icon: ProjectCategoryIcon;
+	size?: number;
+}
+
+const { icon, size = 14 } = Astro.props;
+---
+
+<svg
+	class="category-icon"
+	width={size}
+	height={size}
+	viewBox="0 0 16 16"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.35"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+>
+	{icon === 'globe' && (
+		<>
+			<circle cx="8" cy="8" r="6" />
+			<ellipse cx="8" cy="8" rx="2.75" ry="6" />
+			<path d="M2.4 8h11.2" />
+		</>
+	)}
+	{icon === 'spark' && (
+		<>
+			<path d="M8 1.75 9.65 6.35 14.25 8 9.65 9.65 8 14.25 6.35 9.65 1.75 8 6.35 6.35Z" />
+		</>
+	)}
+	{icon === 'pen' && (
+		<>
+			<path d="M11.6 2.4a1.6 1.6 0 0 1 2.25 2.25L5.7 12.8 2.4 13.6l.8-3.3Z" />
+			<path d="M9.9 4.1 11.9 6.1" />
+		</>
+	)}
+	{icon === 'chart' && (
+		<>
+			<path d="M2.25 13.5h11.5" />
+			<path d="M3.25 10.5 6.3 7.45l2.5 2.25 3.95-4.95" />
+			<path d="M10.4 4.75h2.35v2.35" />
+		</>
+	)}
+	{icon === 'folder' && (
+		<>
+			<path d="M2.25 4.25A1.25 1.25 0 0 1 3.5 3h2.8l1.3 1.5h4.9a1.25 1.25 0 0 1 1.25 1.25v6A1.25 1.25 0 0 1 12.5 13h-9a1.25 1.25 0 0 1-1.25-1.25Z" />
+		</>
+	)}
+</svg>

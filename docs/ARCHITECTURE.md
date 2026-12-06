@@ -13,7 +13,8 @@ TinyWall 当前是 Astro 7 静态站点：
 - 无后端、数据库和认证；
 - Articles、Notes、Reading 三个内容集合；
 - 独立静态 `/guides/parenting/` 页面；它不是新的内容集合或内容类型，也不生成 `/guides/` 中心页；
-- 集中的导航、Projects、Links、Topics 和站点元数据；
+- 集中的导航、`src/data/projects.json` + `src/data/projects.ts`、Links、Topics 和站点元数据；
+- 零依赖 `scripts/manage-projects.mjs` 命令行工具（`npm run project:list / add / toggle / remove`），用于增删、显隐或调整首页精选项目；
 - 五类命令搜索、Today 构建期聚合和跨内容类型 Topics/Archive；
 - GitHub Actions main/PR 质量检查；
 - `npm run build` 生成 `dist`，由 Cloudflare Pages 发布。
@@ -78,13 +79,13 @@ Reading V1 只生成列表和搜索元数据，不生成本地详情页。点击
 
 ### Projects
 
-个人项目使用单一、类型化的中央数据文件。最低字段为：
+个人项目采用声明式清单 `src/data/projects.json` 与强类型加载校验模块 `src/data/projects.ts` 集中维护。`projects.json` 包含 `categories`（分类元数据与图标）和 `projects`（项目条目）。最低字段为：
 
-- 稳定 `id`、`title`、`description`；
-- `status`、`tags`、`order`；
-- 可选的公开 `url` 和 `repository`；尚未上线的项目保留站内锚点，不得发布失效外链。
+- 稳定 `id`、`title`、`description`、`category`；
+- `status`、`tags`、`order`、`visible`；
+- 可选的 `homeOrder`（控制 Today 首页精选顺序）、`keywords`、`highlights`（代表作直达子链）、公开 `url` 和 `repository`；尚未上线的项目保留站内锚点，不得发布失效外链。
 
-首页、Projects 页面、导航和命令面板必须读取同一数据源。
+首页、`/projects/` 分类目录、导航和命令面板必须读取同一数据源，并可通过 `scripts/manage-projects.mjs` 在构建前增删、隐藏或排序。
 
 ### Links
 
@@ -125,7 +126,7 @@ Articles / Notes / Reading / Projects / Links
                          ↓
                   build-time selectors
                          ↓
-    Intelligence / Daily Read / Quick Links / Projects / Recent Notes
+    Projects / Quick Links / Daily Read / Intelligence / Recent Notes
 ```
 
 - Today 不复制条目内容，只保存展示规则。

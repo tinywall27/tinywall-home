@@ -1,0 +1,129 @@
+---
+import {
+	formatProjectHost,
+	projectCategoryMap,
+	projectStatuses,
+	type Project,
+} from '../data/projects';
+import { isExternalUrl, siteHref } from '../lib/urls';
+import CategoryIcon from './CategoryIcon.astro';
+
+interface Props {
+	project: Project;
+	variant?: 'home' | 'directory';
+	includeAnchor?: boolean;
+	singleInGroup?: boolean;
+}
+
+const {
+	project,
+	variant = 'directory',
+	includeAnchor = false,
+	singleInGroup = false,
+} = Astro.props;
+
+const category = projectCategoryMap[project.category];
+const targetHref = siteHref(project.url ?? `/projects/#${project.id}`);
+const external = isExternalUrl(project.url);
+const hostLabel = formatProjectHost(project.url) || `#${project.id}`;
+const highlights = project.highlights ?? [];
+const statusLabel = projectStatuses[project.status];
+---
+
+<article
+	class:list={[
+		'project-card',
+		`project-card--${variant}`,
+		singleInGroup && 'project-card--wide',
+	]}
+	id={includeAnchor ? project.id : undefined}
+>
+	<div class="project-card__main">
+		<div class="project-card__top">
+			{category && (
+				<span class="project-card__category">
+					<CategoryIcon icon={category.icon} size={13} />
+					<span>{category.title}</span>
+				</span>
+			)}
+			<span class:list={['project-status', `project-status--${project.status}`]}>
+				<span class="project-status__dot" aria-hidden="true"></span>
+				<span>{statusLabel}</span>
+			</span>
+		</div>
+
+		<div class="project-card__header">
+			<h3 class="project-card__title">
+				<a
+					href={targetHref}
+					target={external ? '_blank' : undefined}
+					rel={external ? 'noopener noreferrer' : undefined}
+				>
+					<span>{project.title}</span>
+					{external && <span class="visually-hidden">（在新标签页打开）</span>}
+				</a>
+			</h3>
+			<a
+				class="external-mark project-card__arrow"
+				href={targetHref}
+				target={external ? '_blank' : undefined}
+				rel={external ? 'noopener noreferrer' : undefined}
+				aria-label={`${project.url ? '打开' : '查看'}项目：${project.title}`}
+			>
+				<span aria-hidden="true">{external ? '↗' : '→'}</span>
+			</a>
+		</div>
+
+		<p class="project-card__description">{project.description}</p>
+
+		<div class="project-card__footer">
+			<span class="project-card__host">{hostLabel}</span>
+			<div class="project-card__tags" aria-label="项目标签">
+				{project.tags.map((tag) => (
+					<span class="project-tag">{tag}</span>
+				))}
+			</div>
+			{variant === 'directory' && project.repository && (
+				<a
+					class="project-card__repo"
+					href={project.repository}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					代码仓库 <span aria-hidden="true">↗</span>
+					<span class="visually-hidden">（在新标签页打开）</span>
+				</a>
+			)}
+		</div>
+	</div>
+
+	{highlights.length > 0 && (
+		<div class="project-card__highlights" aria-label={`${project.title} 精选直达`}>
+			<p class="project-card__highlights-label">精选直达</p>
+			<ul class="project-highlight-list">
+				{highlights.map((item) => {
+					const itemExternal = isExternalUrl(item.url);
+					return (
+						<li>
+							<a
+								class="project-highlight-link"
+								href={siteHref(item.url)}
+								target={itemExternal ? '_blank' : undefined}
+								rel={itemExternal ? 'noopener noreferrer' : undefined}
+							>
+								<span class="project-highlight-link__title">{item.title}</span>
+								{variant === 'directory' && item.summary && (
+									<span class="project-highlight-link__summary">{item.summary}</span>
+								)}
+								<span class="project-highlight-link__arrow" aria-hidden="true">
+									{itemExternal ? '↗' : '→'}
+								</span>
+								{itemExternal && <span class="visually-hidden">（在新标签页打开）</span>}
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+		</div>
+	)}
+</article>

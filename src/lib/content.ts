@@ -1,6 +1,6 @@
 import { isExternalUrl, siteHref } from './urls';
 import { links, linkCategories } from '../data/links';
-import { projects } from '../data/projects';
+import { getTodayProjects, projectCategoryMap, projects } from '../data/projects';
 import { topicMap, type TopicId } from '../data/topics';
 import { getPublishedArticles, type Article } from './articles';
 import { getNoteDisplayDate, getPublishedNotes, type Note } from './notes';
@@ -78,7 +78,7 @@ export async function getTodayContent(): Promise<TodayContent> {
 					a.order - b.order,
 			)
 			.slice(0, 10),
-		projects: projects.toSorted((a, b) => a.order - b.order).slice(0, 4),
+		projects: [...getTodayProjects(4)],
 		recentNotes: notes.slice(0, 4),
 	};
 }
@@ -115,14 +115,38 @@ export async function getCommandItems(): Promise<CommandItem[]> {
 			external: true,
 			keywords: [reading.data.source, ...getTopicKeywords(reading.data.topics)],
 		})),
-		...projects.toSorted((a, b) => a.order - b.order).map((project) => ({
-			type: 'project' as const,
-			title: project.title,
-			description: project.description,
-			url: siteHref(project.url ?? `/projects/#${project.id}`),
-			external: isExternalUrl(project.url),
-			keywords: [...project.tags],
-		})),
+		...projects.flatMap((project) => {
+			const categoryTitle = projectCategoryMap[project.category]?.title ?? '';
+			const mainEntry: CommandItem = {
+				type: 'project',
+				title: project.title,
+				description: project.description,
+				url: siteHref(project.url ?? `/projects/#${project.id}`),
+				external: isExternalUrl(project.url),
+				keywords: [
+					...project.tags,
+					...(project.keywords ?? []),
+					categoryTitle,
+					...(project.highlights?.map((item) => item.title) ?? []),
+				].filter(Boolean),
+			};
+			const highlightEntries: CommandItem[] = (project.highlights ?? []).map((highlight) => ({
+				type: 'project',
+				title: highlight.title,
+				description: highlight.summary
+					? `${project.title} · ${highlight.summary}`
+					: `${project.title} 代表作直达`,
+				url: siteHref(highlight.url),
+				external: isExternalUrl(highlight.url),
+				keywords: [
+					project.title,
+					...project.tags,
+					...(project.keywords ?? []),
+					categoryTitle,
+				].filter(Boolean),
+			}));
+			return [mainEntry, ...highlightEntries];
+		}),
 		...links.toSorted((a, b) => a.order - b.order).map((link) => ({
 			type: 'link' as const,
 			title: link.title,

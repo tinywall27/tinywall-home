@@ -24,10 +24,10 @@ TinyWall 的首要用户是站点所有者本人，公开访客是第二用户�
 当前仓库已经实现：
 
 - Astro 静态站点与 Cloudflare Pages 发布约定；
-- 以 Today 为首页的五段信息聚合；
-- Reading、Projects、Links、Notes、Articles、Topics、跨内容类型 Archive 和 404；
+- 个人项目优先的 Today 首屏工作台：紧凑顶栏、核心项目矩阵 + Quick Links、Daily Read + Today Intelligence 与 Recent Notes；
+- Reading、Projects（支持按分类分组与渐进增强筛选）、Links、Notes、Articles、Topics、跨内容类型 Archive 和 404；
 - 独立静态 `/guides/parenting/` 育儿指南页，保留原 HTML 的分龄、主题、搜索、打印和来源，并接入全站布局、主题与搜索；
-- Articles、Notes、Reading 三个内容集合，以及集中、类型化的 Projects、Links 和导航数据；
+- Articles、Notes、Reading 三个内容集合，以及声明式 `src/data/projects.json`（含 `visible` 显隐、`homeOrder` 与精选直达）、Links 和导航数据；
 - 覆盖五类内容的命令面板（含育儿指南项目入口）与 Article/Note 正文 Pagefind 索引；
 - 暖白克制的 `Editorial × Software`、顶部五项导航、系统/浅色/深色切换和响应式布局；
 - 内容契约、静态构建、Pagefind、站内链接和 main/PR quality workflow。
@@ -63,11 +63,10 @@ V1 不增加第六个顶部导航项。Topics、Archive 和 Articles 应在 Read
 
 首页按以下固定顺序组织：
 
-1. **日期与问候**：紧凑展示当前日期和一句轻量问候，不形成大型 Hero。
-2. **Today Intelligence**：按 AI、Markets、Finance 等主题列出少量高价值资讯；显示标题、来源、时间和主题，不要求大图。
-3. **Daily Read + Quick Links**：左侧突出当天最值得深入阅读的条目，右侧提供最高频网址，并保留“育儿速查”入口。
-4. **Projects**：紧凑展示重要项目、状态和外部入口。
-5. **Recent Notes**：列出最近更新的短笔记。
+1. **紧凑日期与定位顶栏**：单行展示当前日期、轻量定位标题、公开项目计数与命令面板入口，不形成大型 Hero。
+2. **核心项目 + Quick Links**：首屏主栏展示精选项目矩阵（轻卡片网格，可附代表作直达链接），右侧提供最高频网址，并保留“育儿速查”入口。
+3. **Daily Read + Today Intelligence**：左侧突出当天最值得深入阅读的条目，右侧按 AI、Markets、Finance 等主题列出少量高价值资讯；显示标题、来源、时间和主题，不要求大图。
+4. **Recent Notes**：列出最近更新的短笔记。
 
 每个区块只展示足够支撑当天使用的条目，并提供通往完整列表的入口。没有当天内容时应显示诚实、简短的空状态或最近一次有效内容，不伪造“今日”数据。
 

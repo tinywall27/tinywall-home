@@ -6,10 +6,10 @@
 
 | 领域 | 已实现 |
 | --- | --- |
-| Today | 日期、Today Intelligence、Daily Read、Quick Links、Projects、Recent Notes |
+| Today | 紧凑顶栏、核心项目矩阵、Quick Links、Daily Read、Today Intelligence、Recent Notes |
 | 内容 | Articles、Notes、外部 Reading、Topics 和跨内容类型 Archive |
 | 育儿指南 | 独立静态 `/guides/parenting/` 页面；保留分龄、主题、搜索、打印和来源，并接入全站布局、主题与搜索 |
-| 项目与链接 | 集中、类型化的 Projects 与分类 Links 数据 |
+| 项目与链接 | `src/data/projects.json` + 类型化校验、分类筛选与 `npm run project:*` 增删命令；分类 Links 数据 |
 | 搜索 | 覆盖五类内容的 `⌘K` / `Ctrl+K` 命令面板，以及 Pagefind 正文搜索 |
 | 外观 | 暖白克制的 `Editorial × Software`、顶部五项导航、系统/浅色/深色切换和 320px 响应式 |
 | 数据与状态 | Astro 静态内容；无账号或数据库，仅在本地保存外观偏好 |
@@ -106,6 +106,20 @@ docs/                  产品、架构、设计和自动化规范
 `/guides/parenting/` 是独立静态 Astro 页面，不新增内容集合，也不创建 `/guides/` 中心页。页面保留原 HTML 的分龄、主题、搜索、打印和来源信息，并接入全站布局、外观主题与站内搜索。指南正文的唯一维护位置是 `src/content/guides/parenting.html`；对应样式和交互脚本分别是 `src/styles/parenting.css` 与 `public/parenting.js`。育儿指南归入 Projects；日常工具入口由 Links 维护，Today 首页的 Quick Links 提供“育儿速查”入口。不得在其他页面或组件复制第二份指南正文。
 
 Projects、Links、导航和站点元数据分别维护在 `src/data/` 的集中数据文件中，不得在页面重复硬编码。
+
+### Projects 增删与排序
+
+项目清单集中在 `src/data/projects.json`（由 `src/data/projects.ts` 与 `scripts/validate-source.mjs` 在构建期强校验）。你可以直接编辑该 JSON，或使用内置命令快速管理：
+
+```bash
+npm run project:list
+npm run project:add -- --id my-tool --title "工具名" --description "一句话简介" --category life --url "https://example.com/"
+npm run project:toggle -- my-tool --hide
+npm run project:toggle -- my-tool --show --home 50
+npm run project:remove -- my-tool
+```
+
+每个项目通过 `visible` 控制是否在公开页面与搜索中显示，通过 `homeOrder` 控制是否进入 Today 首页精选矩阵。修改后运行 `npm run quality` 验证。
 
 ## 内容与发布流程
 

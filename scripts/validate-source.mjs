@@ -214,6 +214,107 @@ async function validateCollections() {
 	}
 }
 
+async function validateProjectsJson(relativeFile) {
+	const file = path.join(root, relativeFile);
+	if (!(await exists(file))) {
+		errors.push(`${relativeFile}: 缺少 Projects 的中央数据文件`);
+		return;
+	}
+	let data;
+	try {
+		data = JSON.parse(await readFile(file, 'utf8'));
+	} catch (error) {
+		errors.push(`${relativeFile}: JSON 解析失败：${error.message}`);
+		return;
+	}
+	if (!Array.isArray(data.categories) || !Array.isArray(data.projects)) {
+		errors.push(`${relativeFile}: 必须包含 categories 和 projects 数组`);
+		return;
+	}
+
+	const validIcons = new Set(['globe', 'spark', 'pen', 'chart', 'folder']);
+	const validStatuses = new Set(['active', 'building', 'maintained', 'paused', 'archived']);
+	const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+	const categoryIds = new Set();
+
+	for (const category of data.categories) {
+		if (!category?.id || !slugPattern.test(category.id)) {
+			errors.push(`${relativeFile}: 分类 id “${category?.id ?? ''}” 格式无效`);
+			continue;
+		}
+		if (categoryIds.has(category.id)) errors.push(`${relativeFile}: 分类 id “${category.id}” 重复`);
+		categoryIds.add(category.id);
+		if (!category.title?.trim() || !category.description?.trim()) {
+			errors.push(`${relativeFile}: 分类 “${category.id}” 缺少 title 或 description`);
+		}
+		if (!validIcons.has(category.icon)) {
+			errors.push(`${relativeFile}: 分类 “${category.id}” 图标无效：${category.icon}`);
+		}
+		if (typeof category.order !== 'number' || !Number.isFinite(category.order)) {
+			errors.push(`${relativeFile}: 分类 “${category.id}” order 必须是数字`);
+		}
+	}
+
+	const projectIds = new Set();
+	const projectUrls = new Map();
+	for (const project of data.projects) {
+		if (!project?.id || !slugPattern.test(project.id)) {
+			errors.push(`${relativeFile}: 项目 id “${project?.id ?? ''}” 格式无效`);
+			continue;
+		}
+		if (projectIds.has(project.id)) errors.push(`${relativeFile}: 项目 id “${project.id}” 重复`);
+		projectIds.add(project.id);
+
+		if (!project.title?.trim() || !project.description?.trim()) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 缺少 title 或 description`);
+		}
+		if (!categoryIds.has(project.category)) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 引用了未知分类 “${project.category}”`);
+		}
+		if (!validStatuses.has(project.status)) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 状态无效 “${project.status}”`);
+		}
+		if (typeof project.visible !== 'boolean') {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 的 visible 必须是布尔值`);
+		}
+		if (typeof project.order !== 'number' || !Number.isFinite(project.order)) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 的 order 必须是有限数字`);
+		}
+		if (
+			project.homeOrder !== undefined &&
+			(typeof project.homeOrder !== 'number' || !Number.isFinite(project.homeOrder))
+		) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” 的 homeOrder 必须是有限数字`);
+		}
+		if (project.url !== undefined) {
+			if (!validHttpUrl(project.url)) {
+				errors.push(`${relativeFile}: 项目 “${project.id}” URL “${project.url}” 必须是 HTTP(S) URL`);
+			} else {
+				const identity = canonicalUrl(project.url);
+				if (projectUrls.has(identity)) {
+					errors.push(`${relativeFile}: 项目 url “${project.url}” 与 “${projectUrls.get(identity)}” 重复`);
+				} else {
+					projectUrls.set(identity, project.id);
+				}
+			}
+		}
+		if (project.repository !== undefined && !validHttpUrl(project.repository)) {
+			errors.push(`${relativeFile}: 项目 “${project.id}” repository URL “${project.repository}” 无效`);
+		}
+		if (project.highlights !== undefined) {
+			if (!Array.isArray(project.highlights)) {
+				errors.push(`${relativeFile}: 项目 “${project.id}” 的 highlights 必须是数组`);
+			} else {
+				for (const item of project.highlights) {
+					if (!item?.title?.trim() || !validHttpUrl(item?.url ?? '')) {
+						errors.push(`${relativeFile}: 项目 “${project.id}” 存在无效 highlight 条目`);
+					}
+				}
+			}
+		}
+	}
+}
+
 async function validateDataFile(kind, relativeFile) {
 	const file = path.join(root, relativeFile);
 	if (!(await exists(file))) {
@@ -335,7 +436,7 @@ async function validateMarkdownLinks() {
 }
 
 await validateCollections();
-await validateDataFile('Projects', 'src/data/projects.ts');
+await validateProjectsJson('src/data/projects.json');
 await validateDataFile('Links', 'src/data/links.ts');
 await validateMarkdownLinks();
 

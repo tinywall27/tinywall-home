@@ -1,0 +1,141 @@
+{
+  "categories": [
+    {
+      "id": "geography",
+      "title": "地理教学与互动模型",
+      "description": "面向初中地理教学的课堂演示、互动探究与三维模型，统一托管于地理子站。",
+      "icon": "globe",
+      "order": 10
+    },
+    {
+      "id": "life",
+      "title": "生活、音乐与兴趣",
+      "description": "围绕育儿、生活实践与个人兴趣整理的长期实用指南和工具。",
+      "icon": "spark",
+      "order": 20
+    },
+    {
+      "id": "writing",
+      "title": "AI 与技术写作",
+      "description": "持续沉淀 AI 学习记录、工作流方法与工程实践。",
+      "icon": "pen",
+      "order": 30
+    },
+    {
+      "id": "finance",
+      "title": "金融资讯与观察",
+      "description": "持续跟踪基金运营与监管动态，保留事实依据与原文入口。",
+      "icon": "chart",
+      "order": 40
+    }
+  ],
+  "projects": [
+    {
+      "id": "geo-ai",
+      "title": "地理课堂｜教学项目与互动模型",
+      "description": "面向初中地理教学，集中提供课堂演示、互动探究与三维模型，持续整合星穹地理系列工具。",
+      "url": "https://geo.tinywall.cc/",
+      "category": "geography",
+      "status": "active",
+      "tags": [
+        "地理教学",
+        "互动模型",
+        "三维演示"
+      ],
+      "keywords": [
+        "地理",
+        "地理模型",
+        "地理课堂",
+        "GeoQuest",
+        "地理智探",
+        "地形",
+        "等高线",
+        "星穹地理"
+      ],
+      "order": 10,
+      "homeOrder": 10,
+      "visible": true,
+      "highlights": [
+        {
+          "title": "GeoQuest · 地理智探",
+          "url": "https://geo.tinywall.cc/geoquest/",
+          "summary": "15 个初中地理互动主题"
+        },
+        {
+          "title": "地形与等高线",
+          "url": "https://geo.tinywall.cc/GeoLandform/Landforms1/",
+          "summary": "三维地貌与二维等高线对照"
+        }
+      ]
+    },
+    {
+      "id": "parenting-guide",
+      "title": "慢慢长大｜0—18岁育儿指南",
+      "description": "按年龄与月龄查阅喂养、睡眠、发育与安全重点，支持主题筛选、搜索和全文打印。",
+      "url": "https://tinywall.cc/guides/parenting/",
+      "category": "life",
+      "status": "active",
+      "tags": [
+        "育儿",
+        "成长指南",
+        "月龄"
+      ],
+      "keywords": [
+        "育儿",
+        "育儿速查",
+        "月龄",
+        "成长指南",
+        "0-18岁"
+      ],
+      "order": 10,
+      "homeOrder": 20,
+      "visible": true
+    },
+    {
+      "id": "ai-learning-blog",
+      "title": "强强大作战AI学习备忘",
+      "description": "独立技术博客，收录 AI 学习笔记、Agent 工作流探索与工程实践记录。",
+      "url": "https://tinywall27.github.io/",
+      "category": "writing",
+      "status": "active",
+      "tags": [
+        "AI",
+        "技术写作",
+        "博客"
+      ],
+      "keywords": [
+        "AI",
+        "博客",
+        "强强大作战",
+        "学习备忘",
+        "Agent"
+      ],
+      "order": 10,
+      "homeOrder": 30,
+      "visible": true
+    },
+    {
+      "id": "fundhot",
+      "title": "FundHot · 基金运营资讯",
+      "description": "汇集国内外基金运营资讯与监管动态，保留可核验的事实摘要和原文入口。",
+      "url": "https://fundhot.tinywall.cc/",
+      "category": "finance",
+      "status": "active",
+      "tags": [
+        "基金运营",
+        "监管动态",
+        "资讯"
+      ],
+      "keywords": [
+        "FundHot",
+        "基金",
+        "基金运营",
+        "监管",
+        "资讯"
+      ],
+      "order": 10,
+      "homeOrder": 40,
+      "visible": true
+    }
+  ]
+}

@@ -31,7 +31,8 @@ ssh://git@ssh.github.com:443/tinywall27/tinywall-home.git
 
 - 路由固定为 `/guides/parenting/`，作为独立静态 Astro 页面维护；它不是新的内容集合，也不创建 `/guides/` 中心页。
 - 指南正文唯一维护位置为 `src/content/guides/parenting.html`；样式和交互脚本分别为 `src/styles/parenting.css` 与 `public/parenting.js`。改动必须保留原 HTML 的分龄、主题、搜索、打印和来源信息，并接入全站布局、外观主题与站内搜索。
-- Projects 集中数据记录育儿指南的正式项目归属，Links 集中数据记录日常工具，Today 的 Quick Links 提供育儿速查入口。不要复制指南正文或在页面中重复维护这些入口。
+- Projects 集中数据（`src/data/projects.json`）记录育儿指南的正式项目归属，Links 集中数据记录日常工具，Today 的 Quick Links 提供育儿速查入口。不要复制指南正文或在页面中重复维护这些入口。
+- 增删、隐藏项目或调整首页精选顺序应修改 `src/data/projects.json` 或使用 `npm run project:list / add / toggle / remove`，不要在页面模板中硬编码项目列表。
 
 ## AI 与外部来源
 
